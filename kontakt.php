@@ -24,7 +24,8 @@ $BEREICHE = ['bad' => 'Badezimmer', 'wohnen' => 'Wohnen & Vinyl', 'kueche' => 'K
 $KUNDE = ['private' => 'Privatkunde', 'trade' => 'Gewerbekunde'];
 $MATERIAL = ['pickup' => 'Abholung in Duisburg', 'delivery' => 'Lieferung anfragen'];
 
-session_start();
+// Sitzung (= Cookie) nur, wenn das Token wirklich geprüft wird. Die Datenschutzerklärung sagt: keine Cookies.
+if ($TOKEN_PFLICHT) { session_start(); }
 $istAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH']);
 
 function antwort(bool $ok, string $text, int $code = 200): void {
@@ -250,7 +251,7 @@ if (PHP_SAPI === 'cli' && getenv('YABIS_MAIL_DATEI')) {
 } else {
     $ok = @mail($EMPFAENGER, mb_encode_mimeheader($betreff), $inhalt, implode("\r\n", $header), '-f' . $ABSENDER);
 }
-unset($_SESSION['form_token']);   // kein Doppelversand
+if ($TOKEN_PFLICHT) { unset($_SESSION['form_token']); }   // kein Doppelversand
 
 if (!$ok) { antwort(false, 'Die Anfrage konnte gerade nicht gesendet werden. Senden Sie sie bitte per WhatsApp oder rufen Sie uns an: +49 178 678 77 24.', 500); }
 antwort(true, 'Wir melden uns bei Ihnen' . ($rueckweg !== '' ? ' per ' . $rueckweg : '') . '.');
