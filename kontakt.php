@@ -159,34 +159,97 @@ $zeilen = [
     'Lieferort' => trim($plz . ' ' . $ort . ($adresse !== '' ? ' · ' . $adresse : '')),
     'Anhänge' => $anhaenge ? count($anhaenge) . ' Datei(en)' : '',
 ];
+$gesendet = date('d.m.Y \u\m H:i') . ' Uhr';
 $text = "Neue Anfrage über die Website\n" . str_repeat('-', 40) . "\n\n";
 foreach ($zeilen as $k => $v) { if ($v !== '') { $text .= str_pad($k . ':', 15) . $v . "\n"; } }
 $text .= "\nWas der Kunde vorhat:\n" . $nachricht . "\n";
 if ($warenkorb !== '') { $text .= "\nAus dem Anfragekorb:\n" . $warenkorb . "\n"; }
-$text .= "\n" . str_repeat('-', 40) . "\nUnverbindliche Anfrage, keine Bestellung.\nGesendet am " . date('d.m.Y \u\m H:i') . " Uhr\n";
+$text .= "\n" . str_repeat('-', 40) . "\nUnverbindliche Anfrage, keine Bestellung.\nGesendet am $gesendet\n";
 
+// HTML-Fassung im Stil der Website (Tabellen und Inline-Stile, damit auch Outlook sie richtig zeigt)
+$h = fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+$schrift = "font-family:Archivo,'Segoe UI',Arial,Helvetica,sans-serif";
+$ziffern = preg_replace('~\D+~', '', $telefon);
+$wa = str_starts_with($ziffern, '00') ? substr($ziffern, 2) : (str_starts_with($ziffern, '0') ? '49' . substr($ziffern, 1) : $ziffern);
+$knopf = function (string $href, string $label, bool $haupt) use ($h, $schrift): string {
+    $stil = $haupt ? 'background:#70452f;color:#faf2e9;border:1px solid #70452f' : 'background:#fffaf4;color:#3d281b;border:1px solid #bfa28c';
+    return '<a href="' . $h($href) . '" style="display:inline-block;margin:0 6px 8px 0;padding:11px 18px;border-radius:999px;'
+         . $stil . ';' . $schrift . ';font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap">' . $h($label) . '</a> ';
+};
+$knoepfe = '';
+if (strlen($ziffern) >= 6) {
+    $knoepfe .= $knopf('tel:+' . $wa, 'Anrufen ' . $telefon, $rueckweg === 'Rückruf' || $rueckweg === '');
+    $knoepfe .= $knopf('https://wa.me/' . $wa, 'WhatsApp', $rueckweg === 'WhatsApp');
+}
+if ($email !== '') {
+    $knoepfe .= $knopf('mailto:' . $email . '?subject=' . rawurlencode('Ihre Anfrage bei Yabi’s Fliesenwelt'), 'Per E-Mail antworten', $rueckweg === 'E-Mail');
+}
+$zeile = fn(string $k, string $v): string => $v === '' ? '' : '<tr><td style="padding:9px 14px 9px 0;border-top:1px solid #ded0c3;color:#6c5343;'
+    . $schrift . ';font-size:14px;width:130px;vertical-align:top">' . $h($k) . '</td><td style="padding:9px 0;border-top:1px solid #ded0c3;color:#30231c;'
+    . $schrift . ';font-size:15px;vertical-align:top">' . nl2br($h($v)) . '</td></tr>';
+$abschnitt = fn(string $titel, string $inhalt): string => $inhalt === '' ? '' : '<tr><td style="padding:22px 28px 0"><div style="' . $schrift
+    . ';font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#70452f;font-weight:700;margin:0 0 6px">' . $h($titel)
+    . '</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">' . $inhalt . '</table></td></tr>';
+$unterzeile = implode(' · ', array_filter([$kunde, $firma]));
+$html = '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    . '<title>' . $h($BETREFF) . '</title></head><body style="margin:0;padding:0;background:#f4eee7">'
+    . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4eee7"><tr><td align="center" style="padding:24px 12px">'
+    . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#fffaf4;border:1px solid #ded0c3;border-radius:14px;overflow:hidden">'
+    // Kopf
+    . '<tr><td style="background:#3d281b;padding:18px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
+    . '<td><img src="cid:yabis-logo" width="150" height="75" alt="Yabi’s Fliesenwelt" style="display:block;border:0;color:#faf2e9;' . $schrift . ';font-size:20px;font-weight:700"></td>'
+    . '<td align="right" style="' . $schrift . ';font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#ddc9b8">Neue Anfrage<br>über die Website</td>'
+    . '</tr></table></td></tr>'
+    // Wer und was
+    . '<tr><td style="padding:26px 28px 4px"><div style="' . $schrift . ';font-size:13px;color:#6c5343;margin:0 0 6px">' . $h($gesendet)
+    . ($rueckweg !== '' ? ' · wünscht <strong style="color:#70452f">' . $h($rueckweg) . '</strong>' : '') . '</div>'
+    . '<div style="' . $schrift . ';font-size:30px;line-height:1.15;font-weight:700;color:#30231c;margin:0">' . $h($name) . '</div>'
+    . ($unterzeile !== '' ? '<div style="' . $schrift . ';font-size:15px;color:#6c5343;margin:6px 0 0">' . $h($unterzeile) . '</div>' : '')
+    . ($bereich !== '' ? '<div style="' . $schrift . ';font-size:16px;color:#30231c;margin:10px 0 0;font-weight:600">' . $h($bereich) . '</div>' : '')
+    . '</td></tr>'
+    . ($knoepfe !== '' ? '<tr><td style="padding:16px 28px 0">' . $knoepfe . '</td></tr>' : '')
+    // Nachricht
+    . '<tr><td style="padding:18px 28px 0"><div style="' . $schrift . ';font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#70452f;font-weight:700;margin:0 0 8px">Was der Kunde vorhat</div>'
+    . '<div style="background:#f1e3d6;border-left:4px solid #70452f;border-radius:0 10px 10px 0;padding:14px 16px;' . $schrift . ';font-size:16px;line-height:1.5;color:#30231c">'
+    . nl2br($h($nachricht)) . '</div></td></tr>'
+    . $abschnitt('Projekt', $zeile('Wann', $termin) . $zeile('Menge', $menge) . $zeile('Vorhanden', implode(', ', $vorhanden))
+        . $zeile('Material', $material) . $zeile('Lieferort', $zeilen['Lieferort']))
+    . $abschnitt('Aus dem Anfragekorb', $warenkorb !== '' ? '<tr><td style="padding:10px 0 0;' . $schrift . ';font-size:14px;line-height:1.5;color:#30231c">' . nl2br($h($warenkorb)) . '</td></tr>' : '')
+    . $abschnitt('Kontakt', $zeile('Name', $name) . $zeile('Firma', $firma) . $zeile('Telefon', $telefon) . $zeile('E-Mail', $email))
+    . ($anhaenge ? $abschnitt('Anhänge', $zeile(count($anhaenge) === 1 ? '1 Datei' : count($anhaenge) . ' Dateien', implode("\n", array_column($anhaenge, 'name')))) : '')
+    // Fuß
+    . '<tr><td style="padding:24px 28px 26px"><div style="border-top:1px solid #ded0c3;padding-top:14px;' . $schrift . ';font-size:13px;line-height:1.5;color:#6c5343">'
+    . 'Unverbindliche Anfrage, keine Bestellung.' . ($email !== '' ? ' Mit „Antworten“ schreiben Sie direkt an ' . $h($email) . '.' : '') . '<br>Gesendet über yabisfliesenwelt.de</div></td></tr>'
+    . '</table></td></tr></table></body></html>';
+
+// Aufbau: mixed → alternative (Text | related: HTML + Logo) → Anhänge
 $header = ['From: ' . mb_encode_mimeheader('Website Yabis Fliesenwelt') . ' <' . $ABSENDER . '>', 'MIME-Version: 1.0'];
 if ($email !== '') { $header[] = 'Reply-To: ' . mb_encode_mimeheader($name) . ' <' . $email . '>'; }
-
-if ($anhaenge) {
-    $grenze = 'yabis-' . bin2hex(random_bytes(12));
-    $header[] = 'Content-Type: multipart/mixed; boundary="' . $grenze . '"';
-    $inhalt = "--$grenze\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
-            . chunk_split(base64_encode($text)) . "\r\n";
-    foreach ($anhaenge as $a) {
-        $inhalt .= "--$grenze\r\nContent-Type: {$a['mime']}; name=\"{$a['name']}\"\r\nContent-Transfer-Encoding: base64\r\n"
-                 . "Content-Disposition: attachment; filename=\"{$a['name']}\"\r\n\r\n"
-                 . chunk_split(base64_encode((string)file_get_contents($a['pfad']))) . "\r\n";
-    }
-    $inhalt .= "--$grenze--\r\n";
-} else {
-    $header[] = 'Content-Type: text/plain; charset=UTF-8';
-    $header[] = 'Content-Transfer-Encoding: 8bit';
-    $inhalt = $text;
+$teil = fn(string $kopf, string $daten): string => $kopf . "\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($daten)) . "\r\n";
+[$gMix, $gAlt, $gRel] = array_map(fn($n) => "yabis-$n-" . bin2hex(random_bytes(8)), ['mix', 'alt', 'rel']);
+$logoDatei = __DIR__ . '/assets/marke/yabis-logo-mail.png';
+$related = "--$gRel\r\n" . $teil('Content-Type: text/html; charset=UTF-8', $html);
+if (is_file($logoDatei)) {
+    $related .= "--$gRel\r\n" . $teil("Content-Type: image/png; name=\"yabis-logo.png\"\r\nContent-ID: <yabis-logo>\r\nContent-Disposition: inline; filename=\"yabis-logo.png\"", (string)file_get_contents($logoDatei));
 }
+$related .= "--$gRel--\r\n";
+$alternative = "--$gAlt\r\n" . $teil('Content-Type: text/plain; charset=UTF-8', $text)
+             . "--$gAlt\r\nContent-Type: multipart/related; boundary=\"$gRel\"\r\n\r\n" . $related . "--$gAlt--\r\n";
+$header[] = 'Content-Type: multipart/mixed; boundary="' . $gMix . '"';
+$inhalt = "--$gMix\r\nContent-Type: multipart/alternative; boundary=\"$gAlt\"\r\n\r\n" . $alternative;
+foreach ($anhaenge as $a) {
+    $inhalt .= "--$gMix\r\n" . $teil("Content-Type: {$a['mime']}; name=\"{$a['name']}\"\r\nContent-Disposition: attachment; filename=\"{$a['name']}\"",
+        (string)file_get_contents($a['pfad']));
+}
+$inhalt .= "--$gMix--\r\n";
 
 $betreff = $BETREFF . ($bereich !== '' ? ': ' . $bereich : '') . ($name !== '' ? ' – ' . $name : '');
-$ok = @mail($EMPFAENGER, mb_encode_mimeheader($betreff), $inhalt, implode("\r\n", $header), '-f' . $ABSENDER);
+if (PHP_SAPI === 'cli' && getenv('YABIS_MAIL_DATEI')) {
+    // Nur lokal zum Prüfen: Mail als .eml speichern statt senden
+    $ok = (bool)file_put_contents((string)getenv('YABIS_MAIL_DATEI'), 'To: ' . $EMPFAENGER . "\r\nSubject: " . mb_encode_mimeheader($betreff) . "\r\n" . implode("\r\n", $header) . "\r\n\r\n" . $inhalt);
+} else {
+    $ok = @mail($EMPFAENGER, mb_encode_mimeheader($betreff), $inhalt, implode("\r\n", $header), '-f' . $ABSENDER);
+}
 unset($_SESSION['form_token']);   // kein Doppelversand
 
 if (!$ok) { antwort(false, 'Die Anfrage konnte gerade nicht gesendet werden. Senden Sie sie bitte per WhatsApp oder rufen Sie uns an: +49 178 678 77 24.', 500); }
