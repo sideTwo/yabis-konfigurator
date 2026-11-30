@@ -1,4 +1,4 @@
-// Automatisch erzeugt von /verwaltung am 28.11.2026 13:24. Nicht von Hand ändern.
+// Automatisch erzeugt von /verwaltung am 30.11.2026 16:33. Nicht von Hand ändern.
 window.YabisCatalog = [
     {
         "id": "onice-supreme-marfil-pul",
@@ -5659,5 +5659,10 @@ window.YabisFormatPrices = {
         "Lappato (Teilpoliert)": 3990,
         "Matt": 3990,
         "Poliert": 4490
+    },
+    "60,60": {
+        "Lappato (Teilpoliert)": 2990,
+        "Matt": 2990,
+        "Poliert": 2990
     }
 };
