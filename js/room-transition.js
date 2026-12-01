@@ -14,7 +14,7 @@
   eingang:{film:1,still:1}
  };
  const houseWidth=1448,houseHeight=1086;
- const departureFade=180,handoffLead=240;
+ const departureFade=360,handoffLead=240;
  // Measured per window flight (_material/raumstudio/fensterfahrt-verfolgen.mjs):
  // ms since the film starts, window position in the film (0–1), growth of the house since frame 0.
  const tracks={
@@ -46,12 +46,13 @@
  const filmCurve=bezier(filmEase);
  // Copy the page text into the entry, exactly where it stands, so it can stay put in the scene
  // while the camera flies past it. The house itself comes from the camera and the film.
- function textLayer(scene){
-  const layer=document.createElement('div'),parts=[];
+ function textLayer(run,scene){
+  const layer=document.createElement('div'),parts=[],hide=[];
   layer.className='room-entry-text';layer.setAttribute('aria-hidden','true');
   for(const source of document.querySelectorAll('.site-header,.house-hero,.mobile-quick')){
    const box=typeof source.getBoundingClientRect==='function'?source.getBoundingClientRect():null;
    if(!box?.width||!box.height||typeof source.cloneNode!=='function')continue;
+   hide.push(source);
    const copy=source.cloneNode(true);
    for(const image of copy.querySelectorAll('.house-map > img'))image.style.visibility='hidden';
    copy.removeAttribute('id');for(const element of copy.querySelectorAll('[id]'))element.removeAttribute('id');
@@ -59,30 +60,41 @@
    layer.append(copy);
   }
   scene.append(layer);
-  for(const [selector,depth] of textDepth)for(const element of layer.querySelectorAll(selector))parts.push({element,depth});
+  // The copy covers the original exactly; hide the original so nothing is drawn twice.
+  for(const source of hide){
+   const before=source.style.visibility;source.style.visibility='hidden';
+   run.restore.push(()=>{source.style.visibility=before;});
+  }
+  for(const [selector,depth] of textDepth)for(const element of layer.querySelectorAll(selector)){
+   // Own layer: moved and scaled by the graphics card instead of being redrawn every frame.
+   element.style.willChange='transform,opacity';
+   parts.push({element,depth});
+  }
   return parts;
  }
  // place(t): window on screen, how much the film has grown on screen, how much the camera has closed in.
  function flyText(run,parts,place,length){
   const clamp=value=>Math.min(1,Math.max(0,value));
+  const smooth=value=>{value=clamp(value);return value*value*(3-2*value);};
   const [ax,ay]=place(0),times=[];
-  for(let time=0;time<length;time+=time<400?40:100)times.push(time);
+  for(let time=0;time<length;time+=40)times.push(time);
   for(const {element,depth} of parts){
    const box=element.getBoundingClientRect();
    element.style.transformOrigin=`${ax-box.left}px ${ay-box.top}px`;
-   let passed=false;
-   const frames=times.map(time=>{
+   const frames=[];
+   for(const time of times){
     const [x,y,view,travel]=place(time);
     // The film first grows to full size (same for house and text), then the camera travels
     // towards the house; what is left between the camera and this layer decides its size.
-    const ahead=depth-(1-1/travel);
-    if(ahead<=.03)passed=true;
-    const scale=view*(passed?depth/.03:depth/ahead);
+    const ahead=Math.max(.05,depth-(1-1/travel));
+    const scale=view*depth/ahead;
     // Whatever is still in view is gone by half the flight (on phones the film only fills a band).
-    const late=clamp(1-(time-length*.3)/(length*.2));
-    const opacity=passed?0:late*(depth>=1?clamp(1-(travel-1.1)/.4):clamp(ahead/(depth*.3)));
-    return {offset:time/length,transform:`translate(${x-ax}px,${y-ay}px) scale(${scale})`,opacity};
-   });
+    const late=smooth(1-(time-length*.28)/(length*.25));
+    const opacity=late*(depth>=1?smooth(1-(travel-1.08)/.45):smooth((ahead-.05)/(depth*.35)));
+    frames.push({offset:time/length,transform:`translate(${x-ax}px,${y-ay}px) scale(${scale})`,opacity});
+    // Once invisible, stop growing: no huge layers for nothing.
+    if(opacity<=.001)break;
+   }
    frames.push({offset:1,transform:frames.at(-1).transform,opacity:0});
    run.animations.push(element.animate(frames,{duration:length,fill:'forwards'}));
   }
@@ -96,7 +108,7 @@
   photo.src=hero.currentSrc||hero.src;photo.alt='';
   Object.assign(camera.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});
   camera.append(photo);scene.replaceChildren(scrim,camera,veil);
-  const text=textLayer(scene);
+  const text=textLayer(run,scene);
   const w=scene.clientWidth,h=scene.clientHeight;
   const duration=1880;
   const animate=(element,frames,length=duration,delay=0)=>{
@@ -104,7 +116,7 @@
    run.animations.push(motion);return motion;
   };
   // The copied house and text stay in place while the rest of the page disappears behind them.
-  animate(scrim,[{opacity:0},{opacity:1}],departureFade);
+  animate(scrim,[{opacity:0,easing:'ease-in-out'},{opacity:1}],departureFade);
   const finishUnderVeil=()=>{
    animate(veil,[{opacity:0},{opacity:1}],160).finished.then(()=>finish('dark'),()=>{});
   };
@@ -200,7 +212,8 @@
     ],length);
     // Soft film edges while it is smaller than the screen; pushed outside once it fills it.
     const edge=size=>({maskSize:size,webkitMaskSize:size});
-    animate(video,[edge('100% 100%'),{...edge('100% 100%'),offset:filmFull*.85},{...edge('114% 114%'),offset:filmFull},edge('114% 114%')],length);
+    // Only animated briefly at the end, so the mask is not recalculated during the whole flight.
+    animate(video,[{...edge('100% 100%'),easing:'ease-in-out'},edge('114% 114%')],Math.round(length*filmFull*.15),Math.round(length*filmFull*.85));
     later(approaching,Math.max(0,length-handoffLead+35));
     later(failed,length+900);
    };
