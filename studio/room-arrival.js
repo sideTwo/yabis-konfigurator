@@ -16,9 +16,13 @@
   ||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const root=document.documentElement;
  const reveal=()=>{
-  root.classList.add('room-arrival-ready');
-  // Nach der Ankunft Ebenen und will-change freigeben.
-  setTimeout(()=>root.classList.remove('room-arrival','room-arrival--still','room-arrival-ready'),1000);
+  if(root.classList.contains('room-arrival-ready'))return;
+  root.classList.add('room-arrival-hud','room-arrival-ready');
+  setTimeout(()=>{
+   root.classList.remove('room-arrival','room-arrival--still','room-arrival-hud','room-arrival-ready');
+   root.style.removeProperty('--room-arrival-glass');
+   root.style.removeProperty('--room-arrival-origin');
+  },620);
  };
  root.classList.add('room-arrival');
  if(Number.isInteger(arrival.still)&&arrival.still>0){
@@ -34,6 +38,12 @@
   const scale=portrait?Math.min(w/1440,h/810):Math.max(w/1440,h/810);
   root.style.setProperty('--room-arrival-origin',`${Math.round(w/2+(pane[0]-.5)*1440*scale)}px ${Math.round(h/2+(pane[1]-.5)*810*scale)}px`);
  }
+ // Show the actual studio UI while the last frame still covers the room image.
+ window.addEventListener('DOMContentLoaded',()=>{
+  requestAnimationFrame(()=>{
+   if(root.classList.contains('room-arrival'))root.classList.add('room-arrival-hud');
+  });
+ },{once:true});
  const failsafe=setTimeout(reveal,2600);
  window.addEventListener('yabis-room-ready',()=>{
   clearTimeout(failsafe);
