@@ -27,6 +27,8 @@
  };
  // The page text stands in front of the house, as a share of the distance to it.
  // Nearer layers pass the camera first; the labels on the house fade as the house grows.
+ // Window centre (x) in the last film frame, as in studio/room-arrival.js.
+ const arrivalPane={bad:.497,wohnen:.6,balkon:.5,kueche:.5,treppe:.61,eingang:.54};
  const textDepth=[['.site-header',.7],['.mobile-quick',.7],['.house-heading',.78],['.hero-shop',.82],['.house-caption',.9],['.house-map',1]];
  const films=new Map(),stills=new Map();
  let active=null;
@@ -160,9 +162,12 @@
    const video=warmClip(id);
    if(!video||video.error){fallback();return;}
    const glassStill=warmStill(id,config.still);
-   const containFilm=h>=w;
-   const filmHeight=containFilm?Math.min(h,w*9/16):Math.max(h,w*9/16);
+   // The film always fills the screen. On phones the sides are cut off and the film ends
+   // shifted so the window sits in the middle (same framing as the arrival in the studio).
+   const filmHeight=Math.max(h,w*9/16);
    const filmWidth=filmHeight*16/9;
+   const spare=(filmWidth-w)/2;
+   const endX=h>w?Math.max(-spare,Math.min(spare,-((arrivalPane[id]??.5)-.5)*filmWidth)):0;
    const startScale=rect.height/filmHeight;
    const x=rect.left+(rect.width-w)/2,y=rect.top+(rect.height-h)/2;
    video.className='room-entry-video';
@@ -200,15 +205,15 @@
      const [t0,x0,y0,k0]=track[i-1],[t1,x1,y1,k1]=track[i],f=Math.min(1,Math.max(0,(time-t0)/((t1-t0)||1)));
      const fx=x0+(x1-x0)*f,fy=y0+(y1-y0)*f,grow=k0+(k1-k0)*f;
      const e=time/length<filmFull?filmCurve(time/length/filmFull):1,scale=startScale+(1-startScale)*e;
-     return [w/2+x*(1-e)+scale*(fx-.5)*filmWidth,h/2+y*(1-e)+scale*(fy-.5)*filmHeight,scale/startScale,grow];
+     return [w/2+x+(endX-x)*e+scale*(fx-.5)*filmWidth,h/2+y*(1-e)+scale*(fy-.5)*filmHeight,scale/startScale,grow];
     };
     if(track)flyText(run,text,place,length);
     else for(const {element} of text)animate(element,[{opacity:1},{opacity:0}],360);
     animate(video,[{opacity:0},{opacity:1}],Math.round(length*.1));
     animate(video,[
      {transform:`translate(${x}px,${y}px) scale(${startScale})`,easing:`cubic-bezier(${filmEase})`},
-     {transform:'scale(1)',offset:filmFull},
-     {transform:'scale(1)'}
+     {transform:`translate(${endX}px,0px) scale(1)`,offset:filmFull},
+     {transform:`translate(${endX}px,0px) scale(1)`}
     ],length);
     // Soft film edges while it is smaller than the screen; pushed outside once it fills it.
     const edge=size=>({maskSize:size,webkitMaskSize:size});
