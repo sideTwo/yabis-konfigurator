@@ -260,3 +260,15 @@ body.shop-site:has(dialog[open]){overflow:hidden}
  .main-site *, .main-site *::before,.main-site *::after,.shop-site *,.bath-site *{transition:none!important;animation:none!important}
  .main-site .button:hover>span[aria-hidden]{transform:none}
 }
+
+/* Kopfzeile (10.12.2026, Bilal): Logo etwas kleiner, Menü und Aktionen größer, auf allen Seiten gleich */
+@media(min-width:1151px){
+ html body :is(.site-header,.shop-header) .brand img{width:132px}
+ html body .site-header .desktop-nav,html body .site-header .desktop-nav a,html body .shop-header nav a{font-size:16px}
+ html body .site-header .header-actions a,html body .site-header .header-contact,html body .shop-header .basket-link,html body .recht-zurueck{font-size:15px}
+}
+@media(min-width:768px) and (max-width:1150px){
+ html body :is(.site-header,.shop-header) .brand img{width:112px}
+ html body .site-header .desktop-nav,html body .site-header .desktop-nav a,html body .shop-header nav a{font-size:14px}
+ html body .site-header .header-actions a,html body .site-header .header-contact,html body .shop-header .basket-link,html body .recht-zurueck{font-size:13px}
+}

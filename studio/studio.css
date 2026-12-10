@@ -75,3 +75,7 @@
 .source-availability.availability--sofort{color:#2f6b3a}
 .source-availability.availability--bestellung{color:#7a4f12}
 .source-availability.availability--nicht{color:#8f3424}
+
+/* Kopfzeile (10.12.2026, Bilal): Logo etwas kleiner, Schrift größer, passend zur Startseite */
+@media(min-width:1101px){.studio-header .brand img{width:118px}.studio-header .home-link,.studio-header .basket{font-size:15px}}
+@media(min-width:481px) and (max-width:1100px){.studio-header .brand img{width:108px}.studio-header .home-link,.studio-header .basket{font-size:13px}}
