@@ -15,9 +15,9 @@ test('Wandtexturen und Fugen teilen dieselbe Projektion ober- und unterhalb von 
 });
 test('Studio-Auswahl bleibt unabhängig vom Shop und ungültige Links bleiben im Bad',()=>{
  assert.deepEqual(C.materials,['habitat-perla','bercy-terra']);assert.equal(C.roomId('__proto__'),'bad');assert.equal(C.roomId('unknown'),'bad');assert.equal(C.materialId('bianco-mare'),'habitat-perla');
- assert.equal(C.href('eingang','bercy-terra'),'studio/index.html?raum=eingang');assert.equal(C.href('unknown','bianco-mare'),'studio/index.html?raum=bad');
+ assert.equal(C.href('eingang','bercy-terra'),'studio/?raum=eingang');assert.equal(C.href('unknown','bianco-mare'),'studio/?raum=bad');
  assert.deepEqual(C.materialsFor('eingang'),['cambridge','miami','lissabon','porto','radeburg'].map(id=>'terrassenplatte-'+id));
- assert.equal(C.shoppingDestination('terrassenplatte-porto'),'studio/index.html?raum=eingang&product=terrassenplatte-porto');
+ assert.equal(C.shoppingDestination('terrassenplatte-porto'),'studio/?raum=eingang&product=terrassenplatte-porto');
  assert.deepEqual(C.materialsFor('balkon'),[...C.materials,...['cambridge','miami','lissabon','porto'].map(id=>'terrassenplatte-'+id)]);
  assert.equal(C.initial('balkon',{floor:'terrassenplatte-radeburg'},'terrassenplatte-radeburg').floor,'habitat-perla');
  assert.equal(C.materialsFor('treppe').length,7);
@@ -25,13 +25,13 @@ test('Studio-Auswahl bleibt unabhängig vom Shop und ungültige Links bleiben im
  assert.equal(C.initial('kueche',{},'flavio-oxido').wall,'flavio-oxido');
  assert.equal(C.initial('wohnen',{},'ganges-visgraat').floor,'ganges-visgraat');
  assert.equal(C.initial('bad',{},'ganges-visgraat').floor,'wonder-base');
- assert.equal(C.shoppingDestination('rijn-visgraat'),'studio/index.html?raum=wohnen&product=rijn-visgraat');
+ assert.equal(C.shoppingDestination('rijn-visgraat'),'studio/?raum=wohnen&product=rijn-visgraat');
  assert.equal(C.shoppingDestination('bercy-terra'),null);
 });
 test('Alle sechs Einstiege, Bilder und lokalen Studio-Assets sind vorhanden',()=>{
  const home=fs.readFileSync(path.join(root,'index.html'),'utf8');
  for(const id of Object.keys(C.rooms)){
-  assert.match(home,new RegExp('href="studio/index.html\\?raum='+id+'" data-studio-entry="'+id+'"'));
+  assert.match(home,new RegExp('href="studio/\\?raum='+id+'" data-studio-entry="'+id+'"'));
   assert.ok(fs.existsSync(path.join(root,C.rooms[id].image)),C.rooms[id].image);
   if(id!=='bad')for(const material of C.materials)assert.ok(fs.existsSync(path.join(root,C.plate(id,material))));
  }

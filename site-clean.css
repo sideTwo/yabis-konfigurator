@@ -272,3 +272,6 @@ body.shop-site:has(dialog[open]){overflow:hidden}
  html body .site-header .desktop-nav,html body .site-header .desktop-nav a,html body .shop-header nav a{font-size:14px}
  html body .site-header .header-actions a,html body .site-header .header-contact,html body .shop-header .basket-link,html body .recht-zurueck{font-size:13px}
 }
+
+/* Raumbild auf der Startseite (10.12.2026, Bilal): kleiner, damit es nicht den ganzen Bildschirm füllt */
+@media(min-width:768px){html body .room-section .room-photo{width:min(100%,940px,calc((100svh - 260px)*16/9))}}

@@ -124,7 +124,7 @@ function updateTotals(){if(!isCart){for(const e of document.querySelectorAll('[d
 function renderCart(){
   if(!isCart){updateTotals();return;}
   const cart=S.getCart();$('#korb').replaceChildren();
-  if(!cart.length){const empty=el('div',null,'empty-cart'),link=el('a','Zum Shop','text-link');link.href='katalog.html#produkte';empty.append(el('p','Ihr Anfragekorb ist noch leer. Wählen Sie Fliesen im Shop oder stellen Sie unten eine Schnellanfrage.'),link);$('#korb').append(empty);}
+  if(!cart.length){const empty=el('div',null,'empty-cart'),link=el('a','Zum Shop','text-link');link.href='katalog#produkte';empty.append(el('p','Ihr Anfragekorb ist noch leer. Wählen Sie Fliesen im Shop oder stellen Sie unten eine Schnellanfrage.'),link);$('#korb').append(empty);}
   for(const position of cart){
     const product=S.find(position.produkt),row=el('article',null,'cart-row'),body=el('div'),controls=el('div',null,'cart-controls');
     const preview=product&&YabisCatalogMedia.viewsFor(product)[0];
@@ -170,7 +170,7 @@ $('#filter-reset').onclick=()=>{
   selectType('alle');
 };
 $('#product-close').onclick=()=>$('#product-dialog').close();for(const id of ['detail-format','detail-waste','detail-area','detail-estimate'])$('#'+id).addEventListener('input',updateDetail);
-$('#product-form').onsubmit=e=>{e.preventDefault();try{S.add([S.item({product:selected.id,area:$('#detail-area').value,waste:$('#detail-waste').value,format:selectedFormat(),surface:$('#detail-surface').value.trim()||'Projektfläche'})]);renderCart();const done=()=>{$('#product-dialog').close();toast(`${selected.name} liegt in Ihrem Anfragekorb.`,{text:'Zum Anfragekorb →',href:'anfragekorb.html'});};if(window.YabisKorbRueckmeldung)window.YabisKorbRueckmeldung(e.submitter||$('#product-form [type=submit]'),done,900);else done();}catch(error){$('#product-error').textContent=error.message;}};
+$('#product-form').onsubmit=e=>{e.preventDefault();try{S.add([S.item({product:selected.id,area:$('#detail-area').value,waste:$('#detail-waste').value,format:selectedFormat(),surface:$('#detail-surface').value.trim()||'Projektfläche'})]);renderCart();const done=()=>{$('#product-dialog').close();toast(`${selected.name} liegt in Ihrem Anfragekorb.`,{text:'Zum Anfragekorb →',href:'anfragekorb'});};if(window.YabisKorbRueckmeldung)window.YabisKorbRueckmeldung(e.submitter||$('#product-form [type=submit]'),done,900);else done();}catch(error){$('#product-error').textContent=error.message;}};
 }
 if(isCart){
 const form=$('#kontaktformular');form.elements.weg.onchange=()=>{const delivery=form.elements.weg.value==='Lieferung';form.elements.plz.required=delivery;$('#zip-note').textContent=delivery?'(erforderlich)':'(optional)';};

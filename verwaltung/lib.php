@@ -295,7 +295,7 @@ function kopf(string $titel, ?string $benutzer = null): void {
        . '<link rel="stylesheet" href="verwaltung.css?v=3"></head><body><header class="kopf"><a class="marke" href="index.php">Yabis · Verwaltung</a>';
     if ($benutzer) {
         echo '<nav><a href="index.php">Artikel</a><a href="formatpreise.php">Formatpreise</a><a href="protokoll.php">Protokoll</a>'
-           . '<a href="../katalog.html" target="_blank" rel="noopener">Shop ansehen</a>'
+           . '<a href="../katalog" target="_blank" rel="noopener">Shop ansehen</a>'
            . '<form method="post" action="abmelden.php">' . token_feld() . '<button type="submit">Abmelden</button></form></nav>';
     }
     echo '</header><main class="inhalt">';

@@ -93,7 +93,7 @@
  }
  function materialsFor(room){return roomMaterials[roomId(room)]||materials;}
  function materialId(value,room){const choices=room===undefined?materials:materialsFor(room);return choices.includes(value)?value:choices[0];}
- function href(room='bad',product){const params=new URLSearchParams({raum:roomId(room)});if(materialsFor(room).includes(product))params.set('product',product);return 'studio/index.html?'+params;}
+ function href(room='bad',product){const params=new URLSearchParams({raum:roomId(room)});if(materialsFor(room).includes(product))params.set('product',product);return 'studio/?'+params;}
  function shoppingDestination(product){if(isTerracePlate(product))return href('eingang',product);return bestsellers.includes(product)?href(isVinyl(product)?'wohnen':'bad',product):null;}
  function plate(room,product,cabinetTone='light'){room=roomId(room);if(room==='bad')throw Error('Das Bad verwendet getrennte Flächen.');return `assets/studio/${room}-${materialId(product)}${room==='kueche'&&cabinetTone==='dark'?'-dunkel':''}.webp`;}
  function initial(room,saved={},product){room=roomId(room);const r=rooms[room],state={floor:materialId(saved.floor,room),wall:materialId(saved.wall,room),wallHeight:saved.wallHeight==='full'?'full':'120'};if(room==='kueche')state.cabinetTone=saved.cabinetTone==='dark'?'dark':'light';if(materialsFor(room).includes(product))state[r.surface]=product;return state;}
