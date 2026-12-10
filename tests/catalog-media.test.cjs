@@ -13,6 +13,14 @@ test('Noch unbearbeitete Handyfotos gelangen nicht in die Shopgalerie',()=>{
   const views=viewsFor({name:'Ungeklärter Artikel',manufacturerImage:{photo:'bilder/katalog/eigene/original.webp'}});
   assert.deepEqual(views,[]);
 });
+test('Fotos aus der Verwaltung erscheinen im Shop als Foto',()=>{
+  const photo='bilder/katalog/eigene/soapstone-silver-20261210094704.webp';
+  const views=viewsFor({name:'Soapstone Silver',photo,manufacturerImage:{photo}});
+  assert.equal(views.length,1);
+  assert.equal(views[0].src,photo);
+  assert.equal(views[0].label,'Foto');
+  assert.doesNotMatch(views[0].note,/Hersteller/);
+});
 test('Flavio Oxido hat Herstellerbilder und eine lokale Raumtextur',()=>{
   const fs=require('node:fs'),path=require('node:path');
   const studio=require('../js/studio-core.js'),product=studio.additionalProducts['flavio-oxido'];

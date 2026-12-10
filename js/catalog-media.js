@@ -15,7 +15,14 @@
       note:'Herstellerdetail im Streiflicht. Der Glanz verändert sich mit dem Lichteinfall.'
     });
     const decor=manufacturer&&(manufacturer.photo||product.photo);
-    if(decor&&!decor.startsWith('bilder/katalog/eigene/'))views.push({
+    // Photos Yabi uploads in the Verwaltung carry a time stamp and are meant for the shop.
+    // Older phone photos in the same folder (no time stamp) stay private.
+    const upload=typeof decor==='string'&&/^bilder\/katalog\/eigene\/[a-z0-9-]+-\d{14}\.webp$/.test(decor);
+    if(decor&&(upload||!decor.startsWith('bilder/katalog/eigene/')))views.push(upload?{
+      id:'decor',label:'Foto',src:decor,alt:product.name+' – Foto',
+      contain:Boolean(manufacturer.surface),
+      note:'Foto von Yabi’s Fliesenwelt. Farbe und Glanz können je nach Licht und Bildschirm abweichen.'
+    }:{
       id:'decor',label:'Dekor',src:decor,alt:'Herstellermuster '+product.name,
       contain:Boolean(manufacturer.surface),
       note:'Original-Herstellermuster. Dekorbeispiel, keine farbverbindliche Wiedergabe.'
