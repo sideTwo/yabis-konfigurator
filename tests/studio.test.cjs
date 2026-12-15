@@ -143,7 +143,7 @@ test('Bad behält separate Formate, Fugen, Höhe und Mengen; andere Räume erben
  a.get('floor-area').value='12';a.get('wall-area').value='25';a.get('request-selection').fire('submit');const cart=a.shop.getCart();assert.equal(cart[0].fuge,'Anthrazit');assert.equal(cart[0].format.join(','),'60,60');assert.equal(cart[0].requested,true);assert.equal(cart[1].wallHeight,'full');assert.match(a.shop.lines(cart),/37 Fliesen/);
  const restored=app('bad',{saved:a.saved});await restored.settle();assert.equal(restored.get('floor-format').value,'60,60');assert.equal(restored.get('wall-height').value,'full');
  const kitchen=app('kueche',{saved:a.saved,product:'flavio-oxido'});await kitchen.settle();assert.equal(kitchen.get('wall-format').value,'60,120');assert.equal(kitchen.get('height-control').hidden,true);
- assert.ok(a.sources.filter(src=>src.includes('assets/studio/bad-')).length<=4,'Es werden nur benötigte Bad-Platten geladen');assert.equal(a.shop.products.filter(product=>product.kind!=='Terrassenplatten').length,287,'Shopimport und drei Bestseller-Ergänzungen');
+ assert.ok(a.sources.filter(src=>src.includes('assets/studio/bad-')).length<=4,'Es werden nur benötigte Bad-Platten geladen');assert.equal(a.shop.products.filter(product=>product.kind!=='Terrassenplatten').length,312,'Shopbestand mit allen Dezember-Fliesen');
  assert.equal(a.shop.products.filter(product=>product.kind==='Terrassenplatten').length,29);
 });
 function pendingLoad(a,src){

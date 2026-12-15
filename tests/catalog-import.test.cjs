@@ -11,8 +11,9 @@ function setup(){
   for(const file of ['daten/katalog.js','js/shop-core.js'])vm.runInNewContext(fs.readFileSync(path.join(root,file),'utf8'),context);
   return context.window.YabisShop;
 }
-test('Der WhatsApp-Bestand und die Terrassenplatten haben eindeutige Produkt-IDs',()=>{
-  const shop=setup(),original=shop.products.filter(product=>product.kind!=='Terrassenplatten');
+const decemberImages='bilder/katalog/produktbilder-2026-12-04/';
+test('Der ursprüngliche WhatsApp-Bestand bleibt erhalten und alle Produkt-IDs sind eindeutig',()=>{
+  const shop=setup(),original=shop.products.filter(product=>/^https:\/\/wa.me\/[pc]\//.test(product.source));
   assert.equal(original.length,284);assert.equal(new Set(shop.products.map(product=>product.id)).size,shop.products.length);
   for(const product of original){
     assert.ok(product.name);assert.ok(product.description);assert.match(product.source,/^https:\/\/wa.me\/[pc]\//);
@@ -22,11 +23,32 @@ test('Der WhatsApp-Bestand und die Terrassenplatten haben eindeutige Produkt-IDs
       assert.ok(fs.statSync(path.join(root,product.photo)).size>1000);
     }
     if(product.reconstruction){
-      assert.equal(product.reconstruction,`bilder/katalog/ki-produktbilder-2026-11-18/${product.id}.webp`);
+      const directory=product.reconstruction.startsWith(decemberImages)?decemberImages:'bilder/katalog/ki-produktbilder-2026-11-18/';
+      assert.equal(product.reconstruction,`${directory}${product.id}.webp`);
       assert.ok(fs.statSync(path.join(root,product.reconstruction)).size>1000);
     }
-    assert.equal(product.texture,product.photo);assert.equal(product.catalogUnit,null);
+    assert.equal(product.texture,product.photo);
     assert.ok(product.formats.every(shop.validFormat));
+  }
+});
+test('Die acht Dezember-Fliesen haben ihr eigenes Shopbild und den bestätigten Quadratmeterpreis',()=>{
+  const shop=setup(),{viewsFor}=require('../js/catalog-media.js');
+  const finishes={
+    'samoa-blanco':'Lappato (Teilpoliert)', 'samoa-natural-blanco':'Matt',
+    'tarifa-blanco':'Matt', 'tarifa-beige':'Matt', 'lines-leo-beige':'Matt', 'leo-blanco':'Matt',
+    'alcala-blanco':'Lappato (Teilpoliert)', 'alcala-beige':'Lappato (Teilpoliert)',
+  };
+  for(const [id,finish] of Object.entries(finishes)){
+    const product=shop.find(id);
+    assert.equal(product.finish,finish,id);
+    assert.equal(shop.formatLabel(product),'60 × 120 cm',id);
+    assert.equal(product.catalogCurrency,'EUR',id);
+    assert.equal(product.catalogUnit,'m2',id);
+    assert.equal(product.catalogPriceCents,3990,id);
+    assert.equal(shop.priceCentsFor(product,[60,120]),3990,id);
+    const preview=viewsFor(product)[0];
+    assert.equal(preview.src,decemberImages+id+'.webp',id);
+    assert.ok(fs.statSync(path.join(root,preview.src)).size>10000,id);
   }
 });
 test('50 geprüfte Herstellerbilder ergänzen den Altbestand ohne Herstellernamen oder -links',()=>{
@@ -38,6 +60,24 @@ test('50 geprüfte Herstellerbilder ergänzen den Altbestand ohne Herstellername
   for(const name of ['Prissmacer','Roca Tiles','EKOFLOORS','prissmacer.es','ekofloors.nl'])assert.ok(!text.includes(name),name);
   for(const id of ['nordic-slate-blue','etna-gris','teide-silver'])assert.equal(shop.find(id).manufacturerImage,undefined);
   assert.equal(shop.find('ganges-visgraat').formats.length,0);
+});
+test('Betton und Croma bepreisen ausschließlich das bestätigte Format im Anfragekorb',()=>{
+  const shop=setup();
+  for(const id of ['betton-grey','betton-white','betton-sand','croma-white']){
+    const product=shop.find(id);
+    assert.equal(product.catalogPriceFormat.join(','),'100,100',id);
+    assert.match(shop.priceLabel(product),/37,90.*bei 100 × 100 cm/,id);
+    assert.equal(shop.priceCentsFor(product,[100,100]),3790,id);
+    assert.equal(shop.estimateAssumingM2(id,10,0,[100,100]),37900,id);
+    for(const format of [[60,60],[60,120],[120,120],null]){
+      assert.equal(shop.priceCentsFor(product,format),null,id);
+      assert.equal(shop.estimateAssumingM2(id,10,0,format),null,id);
+      const position=shop.item({product:id,area:10,format});
+      const lines=shop.lines([position]);
+      assert.match(lines,/Preis auf Anfrage/,id);
+      assert.doesNotMatch(lines,/37,90/,id);
+    }
+  }
 });
 test('Der öffentliche Terrassenplattenkatalog enthält nur freigegebene Oberflächenansichten',()=>{
   const shop=setup(),terrace=shop.products.filter(product=>product.kind==='Terrassenplatten');

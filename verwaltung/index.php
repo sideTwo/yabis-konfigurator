@@ -29,7 +29,7 @@ if (!$benutzer) {
     fuss(); exit;
 }
 
-$artikel = db()->query('SELECT id, name, art, oberflaeche, formate, preis_cent, waehrung, sichtbar, foto, ki_bild, verfuegbarkeit, lieferzeit FROM artikel ORDER BY sortierung, rowid')->fetchAll();
+$artikel = db()->query('SELECT id, name, art, oberflaeche, formate, preis_cent, preis_format, waehrung, sichtbar, foto, ki_bild, verfuegbarkeit, lieferzeit FROM artikel ORDER BY sortierung, rowid')->fetchAll();
 $sichtbar = count(array_filter($artikel, fn($a) => (int)$a['sichtbar']));
 kopf('Artikel', $benutzer);
 echo meldung();
@@ -49,6 +49,9 @@ foreach ($artikel as $a) {
     $bild = $a['foto'] ?: $a['ki_bild'];
     $formate = implode(', ', array_map(fn($f) => $f[0] . ' × ' . $f[1], formate_liste($a['formate']))) ?: 'Format offen';
     $preis = $a['preis_cent'] === null ? 'Preis auf Anfrage' : preis_anzeige((int)$a['preis_cent']) . ' € / m²';
+    if ($a['preis_cent'] !== null && $a['preis_format'] !== '') {
+        $preis .= ' bei ' . str_replace('x', ' × ', $a['preis_format']) . ' cm';
+    }
     echo '<li data-text="' . h(mb_strtolower($a['name'] . ' ' . $a['art'] . ' ' . $a['oberflaeche'] . ' ' . $a['id'])) . '" data-art="' . h($a['art']) . '" data-sichtbar="' . (int)$a['sichtbar'] . '" data-preis="' . ($a['preis_cent'] === null ? 'ohne' : 'mit') . '" data-verfuegbarkeit="' . h($a['verfuegbarkeit']) . '" id="a-' . h($a['id']) . '">'
        . '<a href="artikel.php?id=' . rawurlencode($a['id']) . '">'
        . ($bild ? '<img src="../' . h($bild) . '" alt="" loading="lazy" width="64" height="64">' : '<span class="ohne-bild" aria-hidden="true"></span>')

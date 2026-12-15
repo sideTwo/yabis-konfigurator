@@ -1,4 +1,4 @@
-// Automatisch erzeugt von /verwaltung am 30.11.2026 16:33. Nicht von Hand ändern.
+// Automatisch erzeugt von /verwaltung am 04.12.2026 14:28. Nicht von Hand ändern.
 window.YabisCatalog = [
     {
         "id": "onice-supreme-marfil-pul",
@@ -162,10 +162,10 @@ window.YabisCatalog = [
         "source": "https://wa.me/c/491786787724",
         "catalogPriceCents": 3990,
         "catalogCurrency": "EUR",
-        "catalogPriceDate": "18.11.2026",
-        "catalogUnit": null,
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
         "availability": "anfrage",
-        "reconstruction": "bilder/katalog/ki-produktbilder-2026-11-18/alcala-blanco.webp"
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/alcala-blanco.webp"
     },
     {
         "id": "nordic-slate-pearl",
@@ -405,19 +405,24 @@ window.YabisCatalog = [
     },
     {
         "id": "alcala-beige",
-        "name": "Alcala beige",
-        "finish": "",
+        "name": "Alcala Beige",
+        "finish": "Lappato (Teilpoliert)",
         "kind": "Fliesen",
         "color": "",
         "description": "Hochwertiges Feinsteinzeug mit lebendiger, leicht strukturierter Steinoptik.\nSanfter Beige-/Sandton mit dezenten Wolken und feinen Einschlüssen – wirkt ruhig, natürlich und hochwertig.\nIdeal für Wohnräume, Bad, Küche oder als durchgehender Boden- und Wandbelag. Pflegeleicht, robust und zeitlos.\nPerfekt für moderne, warme und natürliche Raumkonzepte",
-        "formats": [],
+        "formats": [
+            [
+                60,
+                120
+            ]
+        ],
         "source": "https://wa.me/c/491786787724",
         "catalogPriceCents": 3990,
         "catalogCurrency": "EUR",
-        "catalogPriceDate": "18.11.2026",
-        "catalogUnit": null,
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
         "availability": "anfrage",
-        "reconstruction": "bilder/katalog/ki-produktbilder-2026-11-18/alcala-beige.webp"
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/alcala-beige.webp"
     },
     {
         "id": "terra-beige",
@@ -4134,18 +4139,23 @@ window.YabisCatalog = [
     {
         "id": "leo-blanco",
         "name": "Leo Blanco",
-        "finish": "",
+        "finish": "Matt",
         "kind": "Fliesen",
         "color": "",
         "description": "Kühleres Off-White mit noch dezenteren Adern. Heller, cleaner, luftiger",
-        "formats": [],
+        "formats": [
+            [
+                60,
+                120
+            ]
+        ],
         "source": "https://wa.me/c/491786787724",
         "catalogPriceCents": 3990,
         "catalogCurrency": "EUR",
-        "catalogPriceDate": "18.11.2026",
-        "catalogUnit": null,
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
         "availability": "anfrage",
-        "reconstruction": "bilder/katalog/ki-produktbilder-2026-11-18/leo-blanco.webp"
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/leo-blanco.webp"
     },
     {
         "id": "materia-gris",
@@ -5647,6 +5657,647 @@ window.YabisCatalog = [
         "catalogUnit": "m2",
         "availability": "anfrage",
         "reconstruction": "bilder/katalog/ki-terrassenplatten-2026-11-25/terrassenplatte-lissabon.webp"
+    },
+    {
+        "id": "samoa-blanco",
+        "name": "Samoa Blanco",
+        "finish": "Lappato (Teilpoliert)",
+        "kind": "Marmoroptik",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3990,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/samoa-blanco.webp"
+    },
+    {
+        "id": "samoa-natural-blanco",
+        "name": "Samoa Natural Blanco",
+        "finish": "Matt",
+        "kind": "Marmoroptik",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3990,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/samoa-natural-blanco.webp"
+    },
+    {
+        "id": "tarifa-blanco",
+        "name": "Tarifa Blanco",
+        "finish": "Matt",
+        "kind": "Fliesen",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3990,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/tarifa-blanco.webp"
+    },
+    {
+        "id": "lines-leo-beige",
+        "name": "Lines Leo Beige",
+        "finish": "Matt",
+        "kind": "Fliesen",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3990,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/lines-leo-beige.webp"
+    },
+    {
+        "id": "tarifa-beige",
+        "name": "Tarifa Beige",
+        "finish": "Matt",
+        "kind": "Fliesen",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3990,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/tarifa-beige.webp"
+    },
+    {
+        "id": "montecarlo-marfil-st",
+        "name": "Montecarlo Marfil ST",
+        "finish": "",
+        "kind": "Fliesen",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3490,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "catalogPriceFormat": [
+            60,
+            120
+        ],
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/montecarlo-marfil-st.webp"
+    },
+    {
+        "id": "majestic-white",
+        "name": "Majestic White",
+        "finish": "",
+        "kind": "Fliesen",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3290,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "catalogPriceFormat": [
+            60,
+            120
+        ],
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/majestic-white.webp"
+    },
+    {
+        "id": "nuances-ivory",
+        "name": "Nuances Ivory",
+        "finish": "",
+        "kind": "Fliesen",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3290,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "catalogPriceFormat": [
+            60,
+            120
+        ],
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/nuances-ivory.webp"
+    },
+    {
+        "id": "concrete-cream",
+        "name": "Concrete Cream",
+        "finish": "",
+        "kind": "Fliesen",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                100,
+                100
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3790,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "catalogPriceFormat": [
+            100,
+            100
+        ],
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/concrete-cream.webp"
+    },
+    {
+        "id": "concrete-white",
+        "name": "Concrete White",
+        "finish": "",
+        "kind": "Fliesen",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                100,
+                100
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3790,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "catalogPriceFormat": [
+            100,
+            100
+        ],
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/concrete-white.webp"
+    },
+    {
+        "id": "betton-grey",
+        "name": "Betton Grey",
+        "finish": "",
+        "kind": "Fliesen",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                100,
+                100
+            ],
+            [
+                60,
+                60
+            ],
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3790,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "catalogPriceFormat": [
+            100,
+            100
+        ],
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/betton-grey.webp"
+    },
+    {
+        "id": "betton-white",
+        "name": "Betton White",
+        "finish": "",
+        "kind": "Fliesen",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                100,
+                100
+            ],
+            [
+                60,
+                60
+            ],
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3790,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "catalogPriceFormat": [
+            100,
+            100
+        ],
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/betton-white.webp"
+    },
+    {
+        "id": "croma-white",
+        "name": "Croma White",
+        "finish": "",
+        "kind": "Fliesen",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                100,
+                100
+            ],
+            [
+                60,
+                60
+            ],
+            [
+                60,
+                120
+            ],
+            [
+                120,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3790,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "catalogPriceFormat": [
+            100,
+            100
+        ],
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/croma-white.webp"
+    },
+    {
+        "id": "nuances-white",
+        "name": "Nuances White",
+        "finish": "",
+        "kind": "Fliesen",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3290,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "catalogPriceFormat": [
+            60,
+            120
+        ],
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/nuances-white.webp"
+    },
+    {
+        "id": "nuances-pearl",
+        "name": "Nuances Pearl",
+        "finish": "",
+        "kind": "Fliesen",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3290,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "catalogPriceFormat": [
+            60,
+            120
+        ],
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/nuances-pearl.webp"
+    },
+    {
+        "id": "majestic-cream",
+        "name": "Majestic Cream",
+        "finish": "",
+        "kind": "Fliesen",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3290,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "catalogPriceFormat": [
+            60,
+            120
+        ],
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/majestic-cream.webp"
+    },
+    {
+        "id": "onix-ivory-pl",
+        "name": "Onix Ivory PL",
+        "finish": "Poliert",
+        "kind": "Marmoroptik",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3490,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "catalogPriceFormat": [
+            60,
+            120
+        ],
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/onix-ivory-pl.webp"
+    },
+    {
+        "id": "travertino-ivory",
+        "name": "Travertino Ivory",
+        "finish": "",
+        "kind": "Fliesen",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3490,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "catalogPriceFormat": [
+            60,
+            120
+        ],
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/travertino-ivory.webp"
+    },
+    {
+        "id": "onix-perla-pl",
+        "name": "Onix Perla PL",
+        "finish": "Poliert",
+        "kind": "Marmoroptik",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3490,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "catalogPriceFormat": [
+            60,
+            120
+        ],
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/onix-perla-pl.webp"
+    },
+    {
+        "id": "travertino-natural",
+        "name": "Travertino Natural",
+        "finish": "",
+        "kind": "Fliesen",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3490,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "catalogPriceFormat": [
+            60,
+            120
+        ],
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/travertino-natural.webp"
+    },
+    {
+        "id": "sort-beige-pl",
+        "name": "Sort Beige PL",
+        "finish": "Poliert",
+        "kind": "Marmoroptik",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3490,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "catalogPriceFormat": [
+            60,
+            120
+        ],
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/sort-beige-pl.webp"
+    },
+    {
+        "id": "woodstock-lines-roble",
+        "name": "Woodstock Lines Roble",
+        "finish": "",
+        "kind": "Holzoptik",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3490,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "catalogPriceFormat": [
+            60,
+            120
+        ],
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/woodstock-lines-roble.webp"
+    },
+    {
+        "id": "woodstock-lines-cedar",
+        "name": "Woodstock Lines Cedar",
+        "finish": "",
+        "kind": "Holzoptik",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3490,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "catalogPriceFormat": [
+            60,
+            120
+        ],
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/woodstock-lines-cedar.webp"
+    },
+    {
+        "id": "woodstock-lines-haya",
+        "name": "Woodstock Lines Haya",
+        "finish": "",
+        "kind": "Holzoptik",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3490,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "catalogPriceFormat": [
+            60,
+            120
+        ],
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/woodstock-lines-haya.webp"
+    },
+    {
+        "id": "betton-sand",
+        "name": "Betton Sand",
+        "finish": "",
+        "kind": "Fliesen",
+        "color": "",
+        "description": "",
+        "formats": [
+            [
+                100,
+                100
+            ],
+            [
+                60,
+                60
+            ],
+            [
+                60,
+                120
+            ]
+        ],
+        "source": "Yabis-Katalog",
+        "catalogPriceCents": 3790,
+        "catalogCurrency": "EUR",
+        "catalogPriceDate": "04.12.2026",
+        "catalogUnit": "m2",
+        "availability": "anfrage",
+        "catalogPriceFormat": [
+            100,
+            100
+        ],
+        "reconstruction": "bilder/katalog/produktbilder-2026-12-04/betton-sand.webp"
     }
 ];
 window.YabisFormatPrices = {

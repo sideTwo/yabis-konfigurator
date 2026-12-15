@@ -16,7 +16,7 @@ if ($id !== '') {
 $neu = $a === null;
 $fehler = '';
 $werte = $a ?? ['name' => '', 'art' => 'Fliesen', 'oberflaeche' => '', 'beschreibung' => '', 'formate' => '', 'preis_cent' => null,
-                'waehrung' => 'EUR', 'sichtbar' => 1, 'foto' => '', 'ki_bild' => '', 'intern_hersteller' => '', 'preis_datum' => '', 'verfuegbarkeit' => 'anfrage', 'lieferzeit' => ''];
+                'waehrung' => 'EUR', 'sichtbar' => 1, 'foto' => '', 'ki_bild' => '', 'intern_hersteller' => '', 'preis_datum' => '', 'preis_format' => '', 'verfuegbarkeit' => 'anfrage', 'lieferzeit' => ''];
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     token_pruefen();
@@ -35,8 +35,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if (!preg_match('~^(\d{2,3})x(\d{2,3})$~', $f)) { throw new InvalidArgumentException("„{$f}“ ist kein Format. Bitte so schreiben: 30x60."); }
             $formate[] = $f;
         }
-        $formate = implode(';', array_values(array_unique($formate)));
+        $formate = array_values(array_unique($formate));
         $preis = preis_aus_eingabe((string)($_POST['preis'] ?? ''));
+        $preisformat = preg_replace('~\s+~', '', str_replace('×', 'x', mb_strtolower((string)($_POST['preis_format'] ?? $werte['preis_format']))));
+        if ($preis === null) { $preisformat = ''; }
+        if ($preisformat !== '' && !in_array($preisformat, $formate, true)) {
+            throw new InvalidArgumentException('Das Preisformat muss eines der angegebenen Artikelformate sein, z. B. 100x100.');
+        }
         $beschreibung = trim(str_replace("\r", '', (string)($_POST['beschreibung'] ?? '')));
         if (mb_strlen($beschreibung) > 2000) { throw new InvalidArgumentException('Die Beschreibung ist länger als 2000 Zeichen.'); }
         $sichtbar = isset($_POST['sichtbar']) ? 1 : 0;
@@ -47,9 +52,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $foto = $werte['foto'];
         if (($_FILES['foto']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) { $foto = bild_speichern($_FILES['foto'], $zielId); }
 
-        $preisGeaendert = $neu || $preis !== ($a['preis_cent'] === null ? null : (int)$a['preis_cent']);
+        $preisGeaendert = $neu || $preis !== ($a['preis_cent'] === null ? null : (int)$a['preis_cent']) || $preisformat !== $werte['preis_format'];
         $daten = [
-            'name' => $name, 'art' => $art, 'oberflaeche' => $oberflaeche, 'beschreibung' => $beschreibung, 'formate' => $formate,
+            'name' => $name, 'art' => $art, 'oberflaeche' => $oberflaeche, 'beschreibung' => $beschreibung, 'formate' => implode(';', $formate),
+            'preis_format' => $preisformat,
             'preis_cent' => $preis, 'waehrung' => $preisGeaendert && $preis !== null ? 'EUR' : $werte['waehrung'],
             'preis_datum' => $preisGeaendert ? date('d.m.Y') : $werte['preis_datum'],
             'sichtbar' => $sichtbar, 'foto' => $foto, 'intern_hersteller' => $hersteller,
@@ -61,7 +67,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if (!$neu && (($a['verfuegbarkeit'] ?? '') !== $verfuegbarkeit || ($a['lieferzeit'] ?? '') !== $lieferzeit)) {
             $aenderungen[] = 'Verfügbarkeit: ' . verfuegbarkeit_text((string)$a['verfuegbarkeit'], (string)$a['lieferzeit']) . ' → ' . verfuegbarkeit_text($verfuegbarkeit, $lieferzeit);
         }
-        foreach (['name' => 'Name', 'art' => 'Art', 'oberflaeche' => 'Oberfläche', 'formate' => 'Formate', 'preis_cent' => 'Preis', 'sichtbar' => 'Sichtbar', 'foto' => 'Foto', 'beschreibung' => 'Beschreibung'] as $k => $label) {
+        foreach (['name' => 'Name', 'art' => 'Art', 'oberflaeche' => 'Oberfläche', 'formate' => 'Formate', 'preis_cent' => 'Preis', 'preis_format' => 'Preisformat', 'sichtbar' => 'Sichtbar', 'foto' => 'Foto', 'beschreibung' => 'Beschreibung'] as $k => $label) {
             $alt = $a[$k] ?? null; $neuWert = $daten[$k];
             if ((string)$alt !== (string)$neuWert) {
                 $aenderungen[] = $k === 'preis_cent' ? 'Preis: ' . ($alt === null ? 'auf Anfrage' : preis_anzeige((int)$alt)) . ' → ' . ($neuWert === null ? 'auf Anfrage' : preis_anzeige($neuWert))
@@ -72,8 +78,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         sicherung();
         if ($neu) {
             $max = (int)db()->query('SELECT COALESCE(MAX(sortierung), 0) FROM artikel')->fetchColumn();
-            db()->prepare('INSERT INTO artikel (id, name, art, oberflaeche, beschreibung, formate, preis_cent, waehrung, preis_datum, sichtbar, sortierung, foto, intern_hersteller, verfuegbarkeit, lieferzeit, quelle, geaendert_am, geaendert_von)
-                VALUES (:id, :name, :art, :oberflaeche, :beschreibung, :formate, :preis_cent, :waehrung, :preis_datum, :sichtbar, :sortierung, :foto, :intern_hersteller, :verfuegbarkeit, :lieferzeit, \'\', :geaendert_am, :geaendert_von)')
+            db()->prepare('INSERT INTO artikel (id, name, art, oberflaeche, beschreibung, formate, preis_cent, preis_format, waehrung, preis_datum, sichtbar, sortierung, foto, intern_hersteller, verfuegbarkeit, lieferzeit, quelle, geaendert_am, geaendert_von)
+                VALUES (:id, :name, :art, :oberflaeche, :beschreibung, :formate, :preis_cent, :preis_format, :waehrung, :preis_datum, :sichtbar, :sortierung, :foto, :intern_hersteller, :verfuegbarkeit, :lieferzeit, \'\', :geaendert_am, :geaendert_von)')
                 ->execute($daten + ['id' => $zielId, 'sortierung' => $max + 1]);
             protokoll($benutzer, $zielId, 'Artikel angelegt', $name);
         } else {
@@ -92,6 +98,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $werte = array_merge($werte, [
             'name' => (string)($_POST['name'] ?? ''), 'art' => (string)($_POST['art'] ?? ''), 'oberflaeche' => (string)($_POST['oberflaeche'] ?? ''),
             'beschreibung' => (string)($_POST['beschreibung'] ?? ''), 'sichtbar' => isset($_POST['sichtbar']) ? 1 : 0,
+            'preis_format' => (string)($_POST['preis_format'] ?? $werte['preis_format']),
             'intern_hersteller' => (string)($_POST['intern_hersteller'] ?? ''),
             'verfuegbarkeit' => (string)($_POST['verfuegbarkeit'] ?? 'anfrage'), 'lieferzeit' => (string)($_POST['lieferzeit'] ?? ''),
         ]);
@@ -125,9 +132,10 @@ echo '</select></label></div>';
 echo '<fieldset><legend>Formate im Katalog</legend><div class="haken">';
 foreach (STANDARDFORMATE as $f) { echo '<label class="haken-feld"><input type="checkbox" name="formate[]" value="' . $f . '"' . (in_array($f, $formate, true) ? ' checked' : '') . '>' . str_replace('x', ' × ', $f) . ' cm</label>'; }
 echo '</div><label>Weitere Formate <span>optional, z. B. 30x60, 80x80</span><input name="weitere_formate" value="' . h($weitere) . '"></label>'
-   . '<p class="hinweis">Ohne Haken steht im Shop „Format auf Anfrage“. Der Preis eines anderen Formats kommt aus den <a href="formatpreise.php">Formatpreisen</a>.</p></fieldset>';
+   . '<p class="hinweis">Ohne Artikelformat steht im Shop „Format auf Anfrage“. Allgemeine <a href="formatpreise.php">Formatpreise</a> gelten nur für Artikel ohne festes Preisformat.</p></fieldset>';
 $preisWert = $preisEingabe ?? preis_anzeige($werte['preis_cent'] === null ? null : (int)$werte['preis_cent']);
 echo '<label>Preis pro m² in Euro, inkl. MwSt. <span>leer lassen für „Preis auf Anfrage“</span><input name="preis" inputmode="decimal" value="' . h($preisWert) . '" placeholder="z. B. 39,90"></label>';
+echo '<label>Preis gilt für dieses Format <span>optional, z. B. 100x100. Andere Formate bleiben auf Anfrage.</span><input name="preis_format" value="' . h($werte['preis_format']) . '"></label>';
 if ($werte['waehrung'] !== 'EUR') { echo '<p class="hinweis warnung">Im WhatsApp-Katalog stand hier eine unklare Währung. Der Shop zeigt „Preis auf Anfrage“, bis ein Preis in Euro eingetragen ist.</p>'; }
 if ($werte['preis_datum']) { echo '<p class="hinweis">Preis zuletzt geändert am ' . h($werte['preis_datum']) . '.</p>'; }
 echo '<label>Beschreibung<textarea name="beschreibung" rows="6" maxlength="2000">' . h($werte['beschreibung']) . '</textarea></label>';

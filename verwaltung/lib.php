@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS artikel (
   beschreibung TEXT NOT NULL DEFAULT '',
   formate TEXT NOT NULL DEFAULT '',
   preis_cent INTEGER,
+  preis_format TEXT NOT NULL DEFAULT '',
   waehrung TEXT NOT NULL DEFAULT 'EUR',
   preis_datum TEXT NOT NULL DEFAULT '',
   einheit TEXT,
@@ -75,6 +76,7 @@ SQL);
     $spalten = array_column($pdo->query('PRAGMA table_info(artikel)')->fetchAll(), 'name');
     if (!in_array('verfuegbarkeit', $spalten, true)) { $pdo->exec("ALTER TABLE artikel ADD COLUMN verfuegbarkeit TEXT NOT NULL DEFAULT 'anfrage'"); }
     if (!in_array('lieferzeit', $spalten, true)) { $pdo->exec("ALTER TABLE artikel ADD COLUMN lieferzeit TEXT NOT NULL DEFAULT ''"); }
+    if (!in_array('preis_format', $spalten, true)) { $pdo->exec("ALTER TABLE artikel ADD COLUMN preis_format TEXT NOT NULL DEFAULT ''"); }
 }
 
 function verfuegbarkeit_text(string $schluessel, string $lieferzeit = ''): string {
@@ -226,6 +228,8 @@ function export_daten(): array {
             'catalogCurrency' => $a['waehrung'], 'catalogPriceDate' => $a['preis_datum'], 'catalogUnit' => $a['einheit'],
         ];
         $p['availability'] = array_key_exists($a['verfuegbarkeit'] ?? '', VERFUEGBARKEIT) ? $a['verfuegbarkeit'] : 'anfrage';
+        $preisformat = formate_liste($a['preis_format'])[0] ?? null;
+        if ($preisformat !== null && $p['catalogPriceCents'] !== null) { $p['catalogPriceFormat'] = $preisformat; }
         if ($p['availability'] === 'bestellung' && ($a['lieferzeit'] ?? '') !== '') { $p['deliveryTime'] = $a['lieferzeit']; }
         if (!(int)$a['sichtbar']) { $p['hidden'] = true; }
         $privatesMuster = str_starts_with($a['foto'], 'bilder/katalog/eigene/terrassenplatten/');

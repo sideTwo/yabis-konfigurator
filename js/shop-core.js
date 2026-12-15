@@ -11,7 +11,11 @@
   if(Array.isArray(window.YabisCatalog))products.splice(0,products.length,...window.YabisCatalog,...Object.values(window.YabisStudio?.additionalProducts||{}));
   const formatLabel=product=>product.formats.length?product.formats.map(format=>format.join(' × ')+' cm').join(' / '):'Format auf Anfrage';
   const priceUnit=product=>product.catalogUnit==='m2'?'m²':product.catalogUnit||'m²';
-  const priceLabel=product=>Number.isInteger(product.catalogPriceCents)?money(product.catalogPriceCents)+' / '+priceUnit(product):'Preis auf Anfrage';
+  const priceLabel=product=>{
+    if(!Number.isInteger(product.catalogPriceCents))return 'Preis auf Anfrage';
+    const format=product.catalogPriceFormat;
+    return money(product.catalogPriceCents)+' / '+priceUnit(product)+(format&&product.formats.length>1?' bei '+format.join(' × ')+' cm':'');
+  };
   // Verfügbarkeit aus der Verwaltung. Ohne Angabe gilt „auf Anfrage“, nie „sofort“.
   const AVAILABILITY={sofort:'Sofort verfügbar',bestellung:'Auf Bestellung',anfrage:'Verfügbarkeit auf Anfrage',nicht:'Zurzeit nicht lieferbar'};
   const availability=product=>Object.hasOwn(AVAILABILITY,product?.availability)?product.availability:'anfrage';
@@ -29,6 +33,10 @@
   function priceCentsFor(product,format){
    if(!product||!Number.isInteger(product.catalogPriceCents))return null;
    const key=Array.isArray(format)?format.join(','):'',catalogFormat=product.formats.some(f=>f.join(',')===key);
+   if(product.catalogPriceFormat){
+     const [width,height]=product.catalogPriceFormat;
+     return key===width+','+height||key===height+','+width?product.catalogPriceCents:null;
+   }
    const tile=!['Vinyl','Holzoptik','Terrassenplatten'].includes(product.kind);
    return (!catalogFormat&&tile&&FORMAT_PREISE[key]?.[product.finish])||product.catalogPriceCents;
   }
@@ -61,6 +69,7 @@
     const quantity=calculate(position.m2,position.waste,position.format);
     if(!quantity)throw Error('Bitte alle Flächen und Mengen im Anfragekorb prüfen.');
     const product=find(position.produkt);
+    const price=priceCentsFor(product,position.format);
     return [
       (index+1)+'. '+position.name+' · '+(position.flaeche||'Projektfläche'),
       position.raum?'Bereich: '+position.raum:'',
@@ -70,7 +79,7 @@
       'Fläche: '+de(position.m2)+' m² + '+position.waste+' % Verschnitt = '+de(quantity.total)+' m² Bedarf',
       quantity.pieces!==null?'Rechnerisch '+quantity.pieces+' '+(product?.kind==='Vinyl'||product?.kind==='Holzoptik'?'Stück':'Fliesen')+', Verpackungseinheiten bitte berücksichtigen.':'Verpackung und Stückzahl bitte anbieten.',
       'Verlegung: '+(position.verband||'Nach Absprache')+(position.fuge?'; Fuge: '+position.fuge:''),
-      Number.isInteger(product?.catalogPriceCents)?'Richtpreis'+(priceCentsFor(product,position.format)!==product.catalogPriceCents?' für '+position.format.join(' × ')+' cm':'')+': '+priceLabelFor(product,position.format)+' inkl. MwSt.'+(product.catalogUnit?'':' (m² als Richtwert, Preiseinheit im Angebot bestätigen)')+(product.catalogPriceDate?' · Stand '+product.catalogPriceDate:'')+'.':'Preis auf Anfrage.',
+      price!==null?'Richtpreis'+(position.format&&(product.catalogPriceFormat||price!==product.catalogPriceCents)?' für '+position.format.join(' × ')+' cm':'')+': '+priceLabelFor(product,position.format)+' inkl. MwSt.'+(product.catalogUnit?'':' (m² als Richtwert, Preiseinheit im Angebot bestätigen)')+(product.catalogPriceDate?' · Stand '+product.catalogPriceDate:'')+'.':'Preis auf Anfrage.',
       product?'Verfügbarkeit laut Shop: '+availabilityLabel(product):'',
       position.quelle?'Yabis-Katalog: '+position.quelle:''
     ].filter(Boolean).join('\n');}).join('\n\n');}
