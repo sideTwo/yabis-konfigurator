@@ -313,3 +313,18 @@ function meldung(): string {
     return $m ? '<p class="meldung ' . h($m[0]) . '" role="status">' . h($m[1]) . '</p>' : '';
 }
 function merke_meldung(string $art, string $text): void { sitzung(); $_SESSION['meldung'] = [$art, $text]; }
+
+// Alle Sorten: Grundsorten zuerst, danach selbst angelegte aus der Datenbank (alphabetisch)
+function arten(): array {
+    $eigene = db()->query("SELECT DISTINCT art FROM artikel WHERE art <> '' ORDER BY art")->fetchAll(PDO::FETCH_COLUMN);
+    return array_values(array_unique(array_merge(ARTEN, $eigene)));
+}
+// Neue Sorte aus der Eingabe: kurz, Buchstaben/Zahlen, erster Buchstabe groß
+function art_aus_eingabe(string $gewaehlt, string $neu): string {
+    $art = trim(preg_replace('~\s+~u', ' ', $neu !== '' ? $neu : $gewaehlt));
+    if ($art === '' || mb_strlen($art) > 40 || !preg_match('~^[\p{L}0-9][\p{L}0-9 &/+.-]*$~u', $art)) {
+        throw new InvalidArgumentException('Bitte eine Sorte auswählen oder eine neue eintragen (höchstens 40 Zeichen, nur Buchstaben und Zahlen).');
+    }
+    foreach (arten() as $vorhanden) { if (mb_strtolower($vorhanden) === mb_strtolower($art)) { return $vorhanden; } }
+    return mb_strtoupper(mb_substr($art, 0, 1)) . mb_substr($art, 1);
+}

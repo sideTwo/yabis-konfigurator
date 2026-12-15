@@ -10,7 +10,10 @@
   for(const p of products){p.catalogPriceCents=p.id==='taj-mahal-beige'?4490:3990;p.catalogPriceDate='30.10.2026';p.catalogUnit=null;}
   if(Array.isArray(window.YabisCatalog))products.splice(0,products.length,...window.YabisCatalog,...Object.values(window.YabisStudio?.additionalProducts||{}));
   const formatLabel=product=>product.formats.length?product.formats.map(format=>format.join(' × ')+' cm').join(' / '):'Format auf Anfrage';
-  const priceUnit=product=>product.catalogUnit==='m2'?'m²':product.catalogUnit||'m²';
+  // Sorten, für die Fliesen-Formatpreise und „Fliesen“ als Stückwort gelten
+  const tileKinds=['Fliesen','Marmoroptik','Steinoptik'];
+  const UNITS={m2:'m²',stueck:'Stück',paket:'Paket',lfm:'lfm'};
+  const priceUnit=product=>UNITS[product.catalogUnit]||product.catalogUnit||'m²';
   const priceLabel=product=>{
     if(!Number.isInteger(product.catalogPriceCents))return 'Preis auf Anfrage';
     const format=product.catalogPriceFormat;
@@ -37,7 +40,7 @@
      const [width,height]=product.catalogPriceFormat;
      return key===width+','+height||key===height+','+width?product.catalogPriceCents:null;
    }
-   const tile=!['Vinyl','Holzoptik','Terrassenplatten'].includes(product.kind);
+   const tile=!product.kind||tileKinds.includes(product.kind);
    return (!catalogFormat&&tile&&FORMAT_PREISE[key]?.[product.finish])||product.catalogPriceCents;
   }
   const priceLabelFor=(product,format)=>{const cents=priceCentsFor(product,format);return cents===null?'Preis auf Anfrage':money(cents)+' / '+priceUnit(product);};
@@ -77,12 +80,12 @@
       position.format?'Format: '+position.format.join(' × ')+' cm'+(position.requested?' (Formatwunsch, bitte Verfügbarkeit bestätigen)':''):'Format auf Anfrage – keine Stückzahl berechnet.',
       heightLabel(position.wallHeight)?'Wandhöhe: '+heightLabel(position.wallHeight):'',
       'Fläche: '+de(position.m2)+' m² + '+position.waste+' % Verschnitt = '+de(quantity.total)+' m² Bedarf',
-      quantity.pieces!==null?'Rechnerisch '+quantity.pieces+' '+(product?.kind==='Vinyl'||product?.kind==='Holzoptik'?'Stück':'Fliesen')+', Verpackungseinheiten bitte berücksichtigen.':'Verpackung und Stückzahl bitte anbieten.',
+      quantity.pieces!==null?'Rechnerisch '+quantity.pieces+' '+(!product?.kind||tileKinds.includes(product.kind)||product.kind==='Terrassenplatten'?'Fliesen':'Stück')+', Verpackungseinheiten bitte berücksichtigen.':'Verpackung und Stückzahl bitte anbieten.',
       'Verlegung: '+(position.verband||'Nach Absprache')+(position.fuge?'; Fuge: '+position.fuge:''),
       price!==null?'Richtpreis'+(position.format&&(product.catalogPriceFormat||price!==product.catalogPriceCents)?' für '+position.format.join(' × ')+' cm':'')+': '+priceLabelFor(product,position.format)+' inkl. MwSt.'+(product.catalogUnit?'':' (m² als Richtwert, Preiseinheit im Angebot bestätigen)')+(product.catalogPriceDate?' · Stand '+product.catalogPriceDate:'')+'.':'Preis auf Anfrage.',
       product?'Verfügbarkeit laut Shop: '+availabilityLabel(product):'',
       position.quelle?'Yabis-Katalog: '+position.quelle:''
     ].filter(Boolean).join('\n');}).join('\n\n');}
   function download(text,name){const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}
-  window.YabisShop={money,availability,availabilityLabel,priceLabel,priceLabelFor,priceCentsFor,formatLabel,estimateAssumingM2,products,find,de,calculate,validArea,validWaste,validFormat,getCart,saveCart,item,add,lines,download,key,heightLabel};
+  window.YabisShop={tileKinds,money,availability,availabilityLabel,priceLabel,priceLabelFor,priceCentsFor,formatLabel,estimateAssumingM2,products,find,de,calculate,validArea,validWaste,validFormat,getCart,saveCart,item,add,lines,download,key,heightLabel};
 })();

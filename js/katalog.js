@@ -18,7 +18,8 @@ const catalog=S.products.filter(product=>!product.hidden).map(product=>{
   const optik=looks.filter(([,pattern])=>pattern.test(decor)).map(([name])=>name);
   const format=product.formats.map(formatKey);
   const oberflaeche=/lappato|teilpoliert/i.test(product.finish)?'Teilpoliert':product.finish;
-  const type=['Vinyl','Terrassenplatten'].includes(product.kind)?product.kind:'Fliesen';
+  // Grundsorten wie bisher; jede neue Sorte aus der Verwaltung (z. B. Akustikpaneele) ist eine eigene Kategorie
+  const type=['Vinyl','Terrassenplatten'].includes(product.kind)?product.kind:!product.kind||[...S.tileKinds,'Holzoptik'].includes(product.kind)?'Fliesen':product.kind;
   return {product,type,facets:{optik,oberflaeche:oberflaeche?[oberflaeche]:[],format,verfuegbarkeit:[S.availability(product)]},
     search:searchKey([decor,type,product.finish,S.formatLabel(product),...format,...optik].filter(Boolean).join(' '))};
 });
@@ -178,6 +179,13 @@ function selectType(type){
 if(isShop){
 const knownFormats=[...new Set(catalog.flatMap(item=>item.facets.format))].sort(alphabet.compare);
 for(const format of knownFormats)$('#filter-format').add(new Option(format.replace('x',' × ')+' cm',format));
+// Filterknopf für jede Sorte, die es noch nicht als Knopf gibt
+const chips=kindButtons[0]?.parentElement;
+for(const type of [...new Set(catalog.map(item=>item.type))].sort(alphabet.compare)){
+  if(!chips||kindButtons.some(button=>button.dataset.filter===type))continue;
+  const button=el('button',type);button.type='button';button.dataset.filter=type;button.setAttribute('aria-pressed','false');
+  chips.append(button);kindButtons.push(button);
+}
 for(const button of kindButtons)button.onclick=()=>selectType(button.dataset.filter);
 for(const field of [...filterFields,$('#sortierung')])field.onchange=renderProducts;
 $('#suche').oninput=renderProducts;

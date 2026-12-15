@@ -47,3 +47,12 @@ test('60 × 120 cm nutzt Yabis Formatpreise, wenn es nicht das Katalogformat ist
   assert.equal(s.priceCentsFor(artikel('Seidenmatt',[],4790),[60,120]),4790);
   assert.equal(s.priceCentsFor(artikel('Matt',[],4790),[60,60]),4790);
 });
+
+test('Neue Sorten wie Akustikpaneele: eigene Preiseinheit, keine Fliesen-Formatpreise, Stück statt Fliesen',()=>{
+  const s=setup();
+  const paneel={kind:'Akustikpaneele',finish:'Matt',formats:[[60,240]],catalogPriceCents:8990,catalogUnit:'stueck'};
+  assert.equal(s.priceLabelFor(paneel,[60,240]),s.money(8990)+' / Stück');
+  assert.equal(s.priceCentsFor(paneel,[120,120]),8990,'keine Fliesen-Formatpreise für neue Sorten');
+  assert.equal(s.priceLabelFor({...paneel,catalogUnit:'m2'},null),s.money(8990)+' / m²');
+  assert.ok(!s.tileKinds.includes('Akustikpaneele'));
+});

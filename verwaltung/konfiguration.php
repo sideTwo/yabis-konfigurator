@@ -22,7 +22,10 @@ const MAX_FEHLVERSUCHE = 5;
 const SPERRE_MINUTEN = 15;
 
 // Auswahllisten
+// Grundsorten. Weitere Sorten (z. B. Akustikpaneele) legt Yabi im Artikel selbst an, sie erscheinen dann hier und im Shop.
 const ARTEN = ['Fliesen', 'Marmoroptik', 'Vinyl', 'Holzoptik', 'Terrassenplatten'];
+// Wofür der Preis gilt. Nur bei m² rechnet der Shop eine Kostenschätzung aus der Fläche.
+const EINHEITEN = ['m2' => 'm²', 'stueck' => 'Stück', 'paket' => 'Paket', 'lfm' => 'laufenden Meter'];
 const OBERFLAECHEN = ['Matt', 'Poliert', 'Lappato (Teilpoliert)', 'Seidenmatt', ''];   // '' = keine Angabe
 const STANDARDFORMATE = ['60x120', '120x120', '60x60'];
 const FORMATPREIS_OBERFLAECHEN = ['Poliert', 'Matt', 'Lappato (Teilpoliert)', 'Seidenmatt'];

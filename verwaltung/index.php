@@ -37,7 +37,7 @@ echo '<div class="leiste"><div><h1>Artikel</h1><p class="hinweis">' . count($art
    . '<a class="knopf haupt" href="artikel.php">+ Neuer Artikel</a></div>';
 echo '<div class="filter"><label>Suchen<input type="search" id="suche" placeholder="Name, Art, Oberfläche …"></label>'
    . '<label>Art<select id="filter-art"><option value="">Alle</option>';
-foreach (ARTEN as $a) { echo '<option>' . h($a) . '</option>'; }
+foreach (arten() as $a) { echo '<option>' . h($a) . '</option>'; }
 echo '</select></label><label>Anzeige<select id="filter-sichtbar"><option value="">Alle</option><option value="1">Im Shop sichtbar</option><option value="0">Ausgeblendet</option></select></label>'
    . '<label>Preis<select id="filter-preis"><option value="">Alle</option><option value="ohne">Ohne Preis</option></select></label>'
    . '<label>Verfügbarkeit<select id="filter-verfuegbarkeit"><option value="">Alle</option>';
