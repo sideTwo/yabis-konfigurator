@@ -38,3 +38,6 @@ Lokaler Testzugang: `_yabis-verwaltung/ZUGANG-LOKAL.txt` (nicht im Repo).
 
 ## Verfügbarkeit (seit 2026-11-24)
 Jeder Artikel hat eine von vier Stufen: Sofort verfügbar, Auf Bestellung (mit optionaler Lieferzeit), Verfügbarkeit auf Anfrage (Standard) und Zurzeit nicht lieferbar. Umstellen geht direkt in der Artikelliste (Auswahl speichert sofort) oder im Artikel. Die Spalten `verfuegbarkeit` und `lieferzeit` legt `schema()` beim ersten Aufruf selbst an, auch in einer bestehenden Datenbank.
+
+## Neue Sorten (seit 2026-12-15)
+Im Artikel unter „Neue Sorte anlegen“ eine Sorte eintragen, z. B. Akustikpaneele. Sie erscheint danach in der Sorten-Auswahl, im Filter der Artikelliste und im Shop als eigene Kategorie mit Filterknopf (Link: `katalog?typ=Akustikpaneele`). Unter „Preis gilt pro“ m², Stück, Paket oder laufenden Meter wählen. Eine Kostenschätzung aus der Fläche rechnet der Shop nur bei m². Grundsorten stehen in `konfiguration.php` (`ARTEN`).
