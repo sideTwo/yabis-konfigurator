@@ -32,7 +32,7 @@ function selectedFormat(){return $('#detail-format').value==='unknown'?null:$('#
 function formatOptions(product){
   const options=product.formats.map(format=>[format.join(','),format.join(' × ')+' cm · Katalogformat']);
   options.push(['unknown','Format mit Yabis abstimmen']);
-  if(product.kind==='Terrassenplatten')return options;
+  if(product.kind&&!['Vinyl','Holzoptik',...S.tileKinds].includes(product.kind))return options;
   const requests=[[60,120],[60,60],[120,120]].filter(format=>!product.formats.some(known=>known.join(',')===format.join(',')));
   return [...options,...requests.map(format=>[format.join(','),format.join(' × ')+' cm · Formatwunsch'])];
 }

@@ -29,7 +29,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $oberflaeche = (string)($_POST['oberflaeche'] ?? '');
         if (!in_array($oberflaeche, OBERFLAECHEN, true) && $oberflaeche !== ($a['oberflaeche'] ?? null)) { throw new InvalidArgumentException('Bitte eine Oberfläche auswählen.'); }
         $formate = [];
-        foreach ((array)($_POST['formate'] ?? []) as $f) { if (in_array($f, STANDARDFORMATE, true)) { $formate[] = $f; } }
+        foreach ((array)($_POST['formate'] ?? []) as $f) { if (in_array($f, formate_alle(), true)) { $formate[] = $f; } }
         $weitere = trim((string)($_POST['weitere_formate'] ?? ''));
         foreach (preg_split('~[;,\s]+~', mb_strtolower(str_replace(['×', ' x '], 'x', $weitere))) ?: [] as $f) {
             if ($f === '') { continue; }
@@ -108,7 +108,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 }
 
 $formate = array_map(fn($f) => $f[0] . 'x' . $f[1], formate_liste((string)$werte['formate']));
-$weitere = implode(', ', array_diff($formate, STANDARDFORMATE));
+$weitere = implode(', ', array_diff($formate, formate_alle()));
 $bild = $werte['foto'] ?: $werte['ki_bild'];
 kopf($neu ? 'Neuer Artikel' : $werte['name'], $benutzer);
 echo meldung();
@@ -132,8 +132,8 @@ foreach ($ofl as $o) { echo '<option value="' . h($o) . '"' . ($o === $werte['ob
 echo '</select></label></div>';
 echo '<label>Neue Sorte anlegen <span>optional, z. B. Akustikpaneele. Ersetzt die Auswahl oben und erscheint danach als eigene Kategorie im Shop.</span><input name="art_neu" maxlength="40" placeholder="z. B. Akustikpaneele"></label>';
 echo '<fieldset><legend>Formate im Katalog</legend><div class="haken">';
-foreach (STANDARDFORMATE as $f) { echo '<label class="haken-feld"><input type="checkbox" name="formate[]" value="' . $f . '"' . (in_array($f, $formate, true) ? ' checked' : '') . '>' . str_replace('x', ' × ', $f) . ' cm</label>'; }
-echo '</div><label>Weitere Formate <span>optional, z. B. 30x60, 80x80</span><input name="weitere_formate" value="' . h($weitere) . '"></label>'
+foreach (formate_alle() as $f) { echo '<label class="haken-feld"><input type="checkbox" name="formate[]" value="' . $f . '"' . (in_array($f, $formate, true) ? ' checked' : '') . '>' . str_replace('x', ' × ', $f) . ' cm</label>'; }
+echo '</div><label>Neues Format anlegen <span>optional, Breite x Länge in cm, z. B. 60x240 oder 30x60, 80x80. Steht danach bei jedem Artikel zum Anhaken bereit.</span><input name="weitere_formate" placeholder="z. B. 60x240" value="' . h($weitere) . '"></label>'
    . '<p class="hinweis">Ohne Artikelformat steht im Shop „Format auf Anfrage“. Allgemeine <a href="formatpreise.php">Formatpreise</a> gelten nur für Artikel ohne festes Preisformat.</p></fieldset>';
 $preisWert = $preisEingabe ?? preis_anzeige($werte['preis_cent'] === null ? null : (int)$werte['preis_cent']);
 echo '<div class="zwei"><label>Preis in Euro, inkl. MwSt. <span>leer lassen für „Preis auf Anfrage“</span><input name="preis" inputmode="decimal" value="' . h($preisWert) . '" placeholder="z. B. 39,90"></label>';

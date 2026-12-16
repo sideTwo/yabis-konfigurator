@@ -328,3 +328,13 @@ function art_aus_eingabe(string $gewaehlt, string $neu): string {
     foreach (arten() as $vorhanden) { if (mb_strtolower($vorhanden) === mb_strtolower($art)) { return $vorhanden; } }
     return mb_strtoupper(mb_substr($art, 0, 1)) . mb_substr($art, 1);
 }
+
+// Alle Formate: Standardformate zuerst, danach selbst angelegte aus den Artikeln (nach Größe sortiert)
+function formate_alle(): array {
+    $eigene = [];
+    foreach (db()->query("SELECT formate FROM artikel WHERE formate <> ''")->fetchAll(PDO::FETCH_COLUMN) as $text) {
+        foreach (formate_liste((string)$text) as $f) { $eigene[] = $f; }
+    }
+    usort($eigene, fn($a, $b) => [$a[0] * $a[1], $a[0]] <=> [$b[0] * $b[1], $b[0]]);
+    return array_values(array_unique(array_merge(STANDARDFORMATE, array_map(fn($f) => $f[0] . 'x' . $f[1], $eigene))));
+}
